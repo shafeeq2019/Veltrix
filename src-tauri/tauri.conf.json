@@ -29,7 +29,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi", "app", "dmg"],
+    "targets": ["nsis", "msi", "app", "dmg", "deb", "rpm", "appimage"],
     "category": "Utility",
     "shortDescription": "Free, open source download manager",
     "longDescription": "Veltrix is a free, open source download manager with segmented downloads, resume support, a persistent queue and browser integration.",

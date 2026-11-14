@@ -1,7 +1,7 @@
 # Veltrix
 
-A free, open-source download manager for **Windows 10/11** and **macOS** (Intel and Apple
-Silicon). It downloads files over multiple connections, resumes interrupted downloads, takes
+A free, open-source download manager for **Windows 10/11**, **macOS** (Intel and Apple
+Silicon) and **Linux** (x86-64). It downloads files over multiple connections, resumes interrupted downloads, takes
 over downloads straight from your browser and can show progress on your phone. No ads, no
 tracking, no account, no cloud.
 
@@ -57,6 +57,7 @@ There is no official release yet. Every push builds test packages automatically:
 2. Download from "Artifacts" at the bottom:
    * **bundle-macos** – DMG (universal: Intel + Apple Silicon)
    * **bundle-windows** – installer (`*-setup.exe`) and MSI
+   * **bundle-linux** – `.deb` (Debian, Ubuntu, Mint), `.rpm` (Fedora, openSUSE) and AppImage
    * **extension** – browser extension (`chrome/` and `firefox/`)
 3. Install the app and start it once. It registers the browser integration by itself.
 
@@ -68,6 +69,11 @@ xattr -dr com.apple.quarantine "/Applications/Veltrix.app"
 ```
 
 **Windows:** SmartScreen warns about unsigned programs – click "More info" → "Run anyway".
+
+**Linux:** install the package with `sudo apt install ./Veltrix_*.deb` or
+`sudo dnf install ./Veltrix-*.rpm`. The AppImage needs no installation: `chmod +x` it and run
+it; keep the file in one place, because the browser integration starts the app from there.
+The tray icon needs AppIndicator support (on GNOME: the "AppIndicator" extension).
 
 **Upgrading from "OpenDownload Manager"** (the project's former name): Veltrix takes over
 your downloads and settings automatically on first launch. Afterwards, delete the old app and
@@ -119,7 +125,7 @@ xvfb-run -a node e2e/browser-e2e.mjs   # Linux: Chromium → extension → host 
 ### Building installers
 
 ```bash
-npm run app:build    # Windows: NSIS + MSI, macOS: .app + DMG
+npm run app:build    # Windows: NSIS + MSI, macOS: .app + DMG, Linux: deb + rpm + AppImage
 ```
 
 Universal macOS builds, code signing and notarization: [docs/BUILD.md](docs/BUILD.md).

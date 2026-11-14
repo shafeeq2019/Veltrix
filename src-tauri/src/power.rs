@@ -7,6 +7,9 @@
 //!   (what `caffeinate -i` does).
 //! * Windows: `SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)`.
 //!   The state belongs to the calling thread, so a dedicated thread owns it.
+//! * Linux: a logind idle inhibitor held through `systemd-inhibit`. Desktops
+//!   that manage auto-suspend without logind may ignore it; without systemd
+//!   this is a no-op.
 //! * Other platforms: no-op.
 
 use std::sync::mpsc;
@@ -134,7 +137,48 @@ mod platform {
     }
 }
 
-#[cfg(not(any(target_os = "macos", windows)))]
+#[cfg(target_os = "linux")]
+mod platform {
+    use std::process::{Child, Command, Stdio};
+
+    #[derive(Default)]
+    pub struct Hold {
+        child: Option<Child>,
+    }
+
+    impl Hold {
+        pub fn acquire(&mut self) {
+            if self.child.is_some() {
+                return;
+            }
+            // `cat` ends as soon as its stdin closes, so the inhibitor is
+            // dropped on release and also if the app dies unexpectedly.
+            let spawned = Command::new("systemd-inhibit")
+                .args(["--what=idle", "--who=Veltrix", "--why=Downloads in progress", "--mode=block", "cat"])
+                .stdin(Stdio::piped())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn();
+            match spawned {
+                Ok(child) => {
+                    tracing::info!("preventing idle sleep while downloading");
+                    self.child = Some(child);
+                }
+                Err(e) => tracing::debug!(error = %e, "systemd-inhibit unavailable, idle sleep is not prevented"),
+            }
+        }
+
+        pub fn release(&mut self) {
+            if let Some(mut child) = self.child.take() {
+                drop(child.stdin.take());
+                let _ = child.wait();
+                tracing::info!("idle sleep allowed again");
+            }
+        }
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux", windows)))]
 mod platform {
     #[derive(Default)]
     pub struct Hold;

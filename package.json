@@ -2,7 +2,7 @@
   "name": "veltrix",
   "private": true,
   "version": "0.1.0",
-  "description": "Veltrix – free, open source download manager for Windows and macOS",
+  "description": "Veltrix – free, open source download manager for Windows, macOS and Linux",
   "license": "MIT",
   "type": "module",
   "scripts": {

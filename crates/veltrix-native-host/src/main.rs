@@ -13,7 +13,7 @@ use odm_ipc::framing::{self, FrameError};
 use odm_ipc::transport::{app_data_dir, Client, ClientError};
 use odm_ipc::{Envelope, IpcErrorCode, Request, Response};
 use std::io::{self, BufWriter};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -130,7 +130,16 @@ fn app_executable() -> io::Result<PathBuf> {
         .iter()
         .map(|n| dir.join(n))
         .find(|p| p.is_file())
+        .or_else(|| recorded_app_path(dir))
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "app executable not found next to the host"))
+}
+
+/// AppImage: the host is a copy in the data directory and the app wrote the
+/// path of the image next to it.
+fn recorded_app_path(dir: &Path) -> Option<PathBuf> {
+    let recorded = std::fs::read_to_string(dir.join(odm_ipc::transport::APP_PATH_FILE)).ok()?;
+    let path = PathBuf::from(recorded.trim_end_matches('\n'));
+    (path.is_absolute() && path.is_file()).then_some(path)
 }
 
 fn launch_app() -> io::Result<()> {
@@ -215,5 +224,19 @@ mod tests {
     #[test]
     fn ids_are_sanitized() {
         assert_eq!(sanitize_id("a-b_c\"; rm"), "a-b_crm");
+    }
+
+    #[test]
+    fn recorded_app_path_must_be_an_existing_absolute_file() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(recorded_app_path(dir.path()).is_none());
+        let record = dir.path().join(odm_ipc::transport::APP_PATH_FILE);
+        std::fs::write(&record, "relative/Veltrix.AppImage").unwrap();
+        assert!(recorded_app_path(dir.path()).is_none());
+        let image = dir.path().join("Veltrix.AppImage");
+        std::fs::write(&record, image.to_string_lossy().as_bytes()).unwrap();
+        assert!(recorded_app_path(dir.path()).is_none(), "image does not exist yet");
+        std::fs::write(&image, b"x").unwrap();
+        assert_eq!(recorded_app_path(dir.path()), Some(image));
     }
 }

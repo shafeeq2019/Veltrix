@@ -2,14 +2,22 @@
 
 ## Voraussetzungen
 
-| | Windows 10/11 | macOS 10.15+ |
-|---|---|---|
-| Rust | stable ≥ 1.80 (`rustup`), Toolchain `x86_64-pc-windows-msvc` | stable ≥ 1.80 (`rustup`) |
-| C/C++ | Visual Studio 2022 Build Tools („Desktopentwicklung mit C++“) | Xcode Command Line Tools (`xcode-select --install`) |
-| WebView | WebView2 (in Windows 11 enthalten; der Installer lädt ihn bei Bedarf) | WKWebView (systemseitig) |
-| Node.js | 22 LTS | 22 LTS |
+| | Windows 10/11 | macOS 10.15+ | Linux (x86-64) |
+|---|---|---|---|
+| Rust | stable ≥ 1.80 (`rustup`), Toolchain `x86_64-pc-windows-msvc` | stable ≥ 1.80 (`rustup`) | stable ≥ 1.80 (`rustup`) |
+| C/C++ | Visual Studio 2022 Build Tools („Desktopentwicklung mit C++“) | Xcode Command Line Tools (`xcode-select --install`) | `build-essential` |
+| WebView | WebView2 (in Windows 11 enthalten; der Installer lädt ihn bei Bedarf) | WKWebView (systemseitig) | WebKitGTK 4.1 |
+| Node.js | 22 LTS | 22 LTS | 22 LTS |
 
-Linux (nur Entwicklung/CI): `libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev`.
+Linux-Pakete (Debian/Ubuntu):
+
+```bash
+sudo apt-get install -y build-essential libwebkit2gtk-4.1-dev libgtk-3-dev \
+  libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev rpm
+```
+
+`rpm` wird nur für das `.rpm`-Paket gebraucht. Für das AppImage lädt Tauri beim ersten Build
+`linuxdeploy` von GitHub herunter.
 
 Es werden **keine** Umgebungsvariablen benötigt (daher keine `.env.example`). Optional:
 
@@ -66,6 +74,12 @@ Ergebnisse unter `target/release/bundle/`:
 
 * Windows: `nsis/*-setup.exe` (Installation pro Benutzer, ohne Adminrechte), `msi/*.msi`
 * macOS: `macos/Veltrix.app`, `dmg/*.dmg`
+* Linux: `deb/*.deb`, `rpm/*.rpm`, `appimage/*.AppImage`
+
+Unter Linux landen App und Host in `/usr/bin`. Einzelne Formate:
+`npx tauri build --bundles deb --config src-tauri/tauri.bundle.conf.json`.
+Die Pakete laufen ab der glibc-Version des Build-Systems; für breite Kompatibilität daher auf
+einer älteren Distribution bauen (CI: Ubuntu 22.04).
 
 ### macOS Universal (Intel + Apple Silicon)
 
@@ -79,8 +93,8 @@ npx tauri build --target universal-apple-darwin --config src-tauri/tauri.bundle.
 
 * `.github/workflows/ci.yml` – bei jedem Push/PR: Rust (fmt, clippy, Tests) auf Ubuntu,
   Windows und macOS; Frontend; Erweiterung; Browser-E2E (Linux, xvfb);
-  Bundle-Check (echte NSIS/MSI- und DMG-Builds als Artefakte).
-* `.github/workflows/release.yml` – bei Tag `v*`: Windows-x64- und macOS-Universal-Installer
+  Bundle-Check (echte NSIS/MSI-, DMG- und deb/rpm/AppImage-Builds als Artefakte).
+* `.github/workflows/release.yml` – bei Tag `v*`: Windows-x64-, macOS-Universal- und Linux-x64-Pakete
   über `tauri-action` als Draft-Release, Erweiterungs-ZIPs als Artefakt.
 
 ## Unsignierte Testbuilds auf dem Mac öffnen
@@ -126,5 +140,7 @@ verwenden. Der Sidecar wird von Tauri mitsigniert.
 * **Windows:** Über „Apps & Features“. Der NSIS-Deinstaller entfernt die Native-Messaging-
   Registry-Schlüssel. Daten bleiben in `%APPDATA%\app.veltrix` (vom Deinstaller
   optional löschbar).
+* **Linux:** In der App **Einstellungen → Browser → Entfernen**, dann `sudo apt remove veltrix`
+  bzw. `sudo dnf remove veltrix` (AppImage: Datei löschen). Daten: `~/.local/share/app.veltrix`.
 * **macOS:** In der App **Einstellungen → Browser → Entfernen**, dann App in den Papierkorb.
   Daten: `~/Library/Application Support/app.veltrix`.

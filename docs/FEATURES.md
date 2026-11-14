@@ -50,7 +50,7 @@ manuell bzw. nur per Build geprüft.
 | Kontextmenü für Links/Medien | ☑️ |
 | Optionale Cookie-Weitergabe (explizit, nur im Speicher) | ☑️ |
 | Native Messaging mit Token-Authentifizierung, App-Autostart | ✅ |
-| Registrierung für Chrome, Edge, Brave, Vivaldi, Chromium, Firefox (Windows-Registry / macOS-Manifeste) | ☑️ |
+| Registrierung für Chrome, Edge, Brave, Vivaldi, Chromium, Firefox (Windows-Registry / macOS- und Linux-Manifeste) | ☑️ |
 
 ## Handy-Ansicht (nur Anzeige)
 
@@ -104,4 +104,9 @@ der Sprache des Browsers. Zahlen werden passend formatiert („11,9 MB/s“ bzw.
   Builds lösen SmartScreen-/Gatekeeper-Warnungen aus.
 * Die Windows- und macOS-Bundles werden in CI gebaut; Tray, Benachrichtigungen und
   Registrierung wurden in dieser Version nur unter Linux interaktiv geprüft.
+* **Linux:** Pakete nur für x86-64. Das Tray-Symbol braucht AppIndicator-Unterstützung (GNOME:
+  Erweiterung „AppIndicator“). Die Schlaf-Sperre nutzt `systemd-inhibit` (logind); Desktops, die
+  den automatischen Ruhezustand nicht über logind steuern, können sie ignorieren. Beim AppImage
+  liegt eine Kopie des Native-Messaging-Hosts im Datenverzeichnis; wird die AppImage-Datei
+  verschoben, muss die App einmal gestartet werden, damit der Browser sie wieder starten kann.
 * MSI-Deinstallation entfernt die Registry-Einträge nicht automatisch (NSIS schon).

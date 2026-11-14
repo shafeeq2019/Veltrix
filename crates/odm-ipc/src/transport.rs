@@ -20,6 +20,9 @@ pub const APP_IDENTIFIER: &str = "app.veltrix";
 /// Identifier used before the app was renamed to Veltrix.
 pub const LEGACY_APP_IDENTIFIER: &str = "org.opendownload.manager";
 const TOKEN_FILE: &str = "ipc-token";
+/// Written next to a native messaging host that lives outside the app's
+/// folder (AppImage); contains the path of the executable to start.
+pub const APP_PATH_FILE: &str = "app-path";
 
 /// Per-user application data directory, identical to Tauri's `app_data_dir`.
 pub fn app_data_dir() -> PathBuf {
